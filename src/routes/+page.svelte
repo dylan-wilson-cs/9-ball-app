@@ -3,6 +3,7 @@
     import GameSetup from "$lib/components/GameSetup.svelte";
     import Icon from "../images/9ball.png";
     import {
+        FIRST_BREAKER,
         loadMatch,
         newMatch,
         newRack,
@@ -58,8 +59,8 @@
     function resetMatch() {
         undoNine = null;
         for (const p of match.players) p.score = 0;
-        match.currentPlayer = 0;
-        match.rack = newRack(0);
+        match.currentPlayer = FIRST_BREAKER;
+        match.rack = newRack();
         match.deadCarry = 0;
         match.inningCarry = 0;
     }
@@ -133,10 +134,12 @@
         undoNine = $state.snapshot(match) as Match;
         match.players[match.currentPlayer].score += 2;
         // This rack's dead balls and the balls left on the table go into the
-        // shared dead total, and the player who made the 9 breaks next
+        // shared dead total, and the player who made the 9 breaks next. The
+        // turn doesn't change, so the inning in progress carries into the
+        // next rack.
         match.deadCarry += deadInRack + leftovers;
-        match.inningCarry += match.rack.inning;
-        match.rack = newRack(match.currentPlayer);
+        match.inningCarry += match.rack.inning - 1;
+        match.rack = newRack();
     }
 
     function undoLastNine() {
@@ -147,7 +150,7 @@
 
     function endTurn() {
         undoNine = null;
-        if (match.currentPlayer !== match.rack.breaker) match.rack.inning += 1;
+        if (match.currentPlayer !== FIRST_BREAKER) match.rack.inning += 1;
         match.currentPlayer = match.currentPlayer === 0 ? 1 : 0;
     }
 </script>
@@ -221,7 +224,7 @@
                     <Ball
                         number={i + 1}
                         state={ball.state}
-                        madeBy={ball.state === "available"
+                        byName={ball.state === "available"
                             ? undefined
                             : match.players[ball.by].name}
                         locked={isLocked(ball)}

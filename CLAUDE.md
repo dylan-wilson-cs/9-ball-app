@@ -26,7 +26,8 @@ A single-page SvelteKit app (Svelte 5 runes, TypeScript, Bootstrap 5) that keeps
 - Making the 9 ends the rack. Balls left on the table count as dead, and the player who made the 9 breaks the next rack.
 - Dead balls are one shared match total.
 - Each made or dead ball records whose turn it was. The opponent cannot change it during the same rack. Un-making a ball takes the points back from the player who made it.
-- An inning ends when both the rack's breaker and the opponent have had a turn.
+- The first player listed breaks the first rack. An inning ends only when that player's opponent ends a turn. Making the 9 never ends an inning, so an inning in progress carries into the next rack.
+- The opponent's made and dead balls are shrunk inside a dashed ring, with an outlined badge showing the opponent's initial.
 - After a win, balls can only be un-made, and the bottom bar shows the winner and New Game instead of End Turn.
 - "Undo 9-ball" restores the match from before the last 9 until the next ball tap or End Turn.
 - Open tabs follow each other's saves through the `storage` event.

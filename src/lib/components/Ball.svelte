@@ -17,14 +17,15 @@
     interface Props {
         number: number;
         state: BallState;
-        // Name of the player who made the ball, when it is made
-        madeBy?: string | undefined;
+        // Name of the player whose turn it was when the ball was made or
+        // went dead
+        byName?: string | undefined;
         // A locked ball is one the opponent made or killed this rack
         locked?: boolean;
         onClick: () => void;
     }
 
-    let { number, state, madeBy, locked = false, onClick }: Props = $props();
+    let { number, state, byName, locked = false, onClick }: Props = $props();
 
     const LABELS: Record<BallState, string> = {
         available: "on table",
@@ -32,7 +33,19 @@
         dead: "dead",
     };
     let label = $derived(
-        state === "sunk" && madeBy ? `made by ${madeBy}` : LABELS[state],
+        !byName
+            ? LABELS[state]
+            : state === "sunk"
+              ? `made by ${byName}`
+              : `dead on ${byName}'s turn`,
+    );
+    // The opponent's balls show their initial instead of a check or cross
+    let badge = $derived(
+        locked && byName
+            ? byName.charAt(0).toUpperCase()
+            : state === "sunk"
+              ? "✓"
+              : "✗",
     );
 </script>
 
@@ -53,10 +66,14 @@
         <span class="ball-number">{number}</span>
     </span>
 
-    {#if state === "sunk"}
-        <span class="status-badge made-badge" aria-hidden="true">✓</span>
-    {:else if state === "dead"}
-        <span class="status-badge dead-badge" aria-hidden="true">✗</span>
+    {#if state !== "available"}
+        <span
+            class="status-badge"
+            class:made-badge={state === "sunk"}
+            class:dead-badge={state === "dead"}
+            class:opponent={locked}
+            aria-hidden="true">{badge}</span
+        >
     {/if}
 </button>
 
@@ -75,12 +92,16 @@
         transition: transform 0.1s ease;
     }
 
+    /* The opponent's balls shrink inside a dashed ring */
     .ball:disabled {
         cursor: not-allowed;
+        outline: 2px dashed var(--bs-secondary-color);
+        outline-offset: -2px;
     }
 
     .ball:disabled .ball-body {
-        opacity: 0.2;
+        opacity: 0.25;
+        transform: scale(0.72);
     }
 
     .ball:not(:disabled):active {
@@ -109,7 +130,8 @@
             inset -6px -8px 14px rgba(0, 0, 0, 0.3);
         transition:
             opacity 0.2s ease,
-            filter 0.2s ease;
+            filter 0.2s ease,
+            transform 0.2s ease;
     }
 
     .ball-body.striped {
@@ -172,10 +194,22 @@
     }
 
     .made-badge {
-        background: #198754;
+        --badge-color: #198754;
     }
 
     .dead-badge {
-        background: #dc3545;
+        --badge-color: #dc3545;
+    }
+
+    .status-badge {
+        background: var(--badge-color);
+    }
+
+    /* Outlined instead of filled, so the opponent's balls read differently
+       from your own at a glance */
+    .status-badge.opponent {
+        border-color: var(--badge-color);
+        background: var(--bs-body-bg);
+        color: var(--badge-color);
     }
 </style>

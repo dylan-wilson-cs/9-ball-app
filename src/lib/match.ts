@@ -11,11 +11,14 @@ export interface Player {
     score: number;
 }
 
+// The first player listed breaks the first rack. Innings follow the APA rule: an inning
+// ends when the turn passes back to the player who broke the first rack, so
+// one inning can span the end of a rack.
+export const FIRST_BREAKER: PlayerIndex = 0;
+
 export interface Rack {
     balls: RackBall[];
-    breaker: PlayerIndex;
-    // Innings follow the APA rule: an inning ends when the breaker and
-    // their opponent have each had a turn
+    // Innings played in this rack, counting the one in progress
     inning: number;
 }
 
@@ -24,15 +27,15 @@ export interface Match {
     players: [Player, Player];
     currentPlayer: PlayerIndex;
     rack: Rack;
-    // Dead balls and innings from completed racks
+    // Dead balls and innings from completed racks. An inning still in
+    // progress when a rack ends is counted in the next rack, not here.
     deadCarry: number;
     inningCarry: number;
 }
 
-export function newRack(breaker: PlayerIndex): Rack {
+export function newRack(): Rack {
     return {
         balls: Array.from({ length: 9 }, () => ({ state: "available" })),
-        breaker,
         inning: 1,
     };
 }
@@ -44,8 +47,8 @@ export function newMatch(): Match {
             { name: "John", raceTo: 25, score: 0 },
             { name: "Doe", raceTo: 25, score: 0 },
         ],
-        currentPlayer: 0,
-        rack: newRack(0),
+        currentPlayer: FIRST_BREAKER,
+        rack: newRack(),
         deadCarry: 0,
         inningCarry: 0,
     };
