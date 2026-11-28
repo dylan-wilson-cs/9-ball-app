@@ -16,13 +16,14 @@ A single-page SvelteKit app (Svelte 5 runes, TypeScript, Bootstrap 5) that keeps
 - `src/lib/components/GameSetup.svelte` is the setup form: two names and a race target per player, 14 to 100.
 - `src/lib/components/Ball.svelte` draws one tappable ball.
 - `src/routes/+layout.svelte` loads Bootstrap from npm and `src/app.css`, which sets the font, the `--felt` color, and the `.btn-felt` button.
-- `src/routes/+layout.ts` turns off SSR, so the page renders only in the browser and can read localStorage while it sets up.
+- `src/routes/+layout.ts` turns off SSR and turns on prerendering, so the page renders only in the browser and can read localStorage while it sets up.
 - `src/app.html` sets `data-bs-theme` from the system light or dark setting.
 
 ## Scoring rules
 
 - Balls 1 to 8 score 1 point and the 9 scores 2. The first player to reach their own race target wins.
-- Tapping a ball cycles on table, made, dead. The 9 only toggles between on table and made, and needs a confirmation.
+- Tapping a ball cycles on table, made, dead. A second tap on the same ball within 400 ms is ignored. Tapping the 9 opens a confirmation dialog; confirming ends the rack at once, so a made 9 is never shown and only "Undo 9-ball" takes it back.
+- "End match" needs a second tap within 3 seconds, then returns to setup with the names and race targets kept.
 - Making the 9 ends the rack. Balls left on the table count as dead, and the player who made the 9 breaks the next rack.
 - Dead balls are one shared match total.
 - Each made or dead ball records whose turn it was. The opponent cannot change it during the same rack. Un-making a ball takes the points back from the player who made it.
